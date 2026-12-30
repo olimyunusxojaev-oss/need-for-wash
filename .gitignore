@@ -1,0 +1,14 @@
+node_modules/
+data/
+public/build/
+.env
+tools/_*
+
+# Музыка и исходники 3D-модели не публикуются: права на них у авторов
+music/
+*.mp3
+*.ogg
+*.wav
+*.m4a
+*.flac
+*.7z

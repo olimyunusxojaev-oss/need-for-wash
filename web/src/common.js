@@ -1,0 +1,16 @@
+export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), num = n => Number(n).toLocaleString('ru-RU'), sum = n => num(n) + ' сум';
+export const dur = m => m < 60 ? `${m} мин` : `${Math.floor(m / 60)} ч${m % 60 ? ` ${m % 60} мин` : ''}`, clock = ms => { const s = Math.max(0, ms / 1000 | 0), h = s / 3600 | 0; return `${h ? h + ':' : ''}${String((s / 60 | 0) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+export const dm = d => d.split('-').reverse().slice(0, 2).join('.');
+export async function api(u, b) { const r = await fetch(u, b ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) } : undefined), j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.error || 'Нет связи с сервером'); e.code = r.status; throw e; } return j; }
+export const readFile = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(new Error('Файл не прочитался')); r.readAsDataURL(f); });
+export async function shrink(f, max = 1600) { const b = await createImageBitmap(f, { imageOrientation: 'from-image' }).catch(() => { throw new Error('Это фото не открылось, попробуйте другое'); }), k = Math.min(1, max / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = b.width * k; c.height = b.height * k; c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .84); }
+export function toast(t, bad) { let e = $('#toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.setAttribute('role', 'status'); document.body.append(e); } e.textContent = t; e.className = bad ? 'bad on' : 'on'; clearTimeout(e.t); e.t = setTimeout(() => { e.className = ''; }, 3600); }
+export const act = async f => { try { return await f(); } catch (e) { toast(e.message, true); if (e.code === 401) location.reload(); } };
+export async function login(role, title) {
+  const me = await api('/api/me').catch(() => null); if (me?.role === role) return me;
+  document.body.innerHTML = `<form id="login"><h1>${title}</h1>${me ? `<p>Вы вошли как ${esc(me.name)}. Этот экран для другой роли.</p>` : ''}<label>Логин<input name="login" autocomplete="username" autocapitalize="none" required></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required></label><button class="btn">Войти</button><p class="err" role="alert"></p></form>`;
+  const f = $('#login'); f.onsubmit = async e => { e.preventDefault(); try { const u = await api('/api/login', { login: f.login.value, password: f.password.value }); location.href = u.role === 'admin' ? '/admin' : '/washer'; if (u.role === role) location.reload(); } catch (x) { $('.err').textContent = x.message; } }; return null;
+}
+export const logout = () => api('/api/logout', {}).then(() => location.reload());
+export const live = on => { const es = new EventSource('/api/live'); for (const [k, f] of Object.entries(on)) es.addEventListener(k, e => f(JSON.parse(e.data))); let was = false; es.onopen = () => { if (was) on.orders?.({}); was = true; }; };
