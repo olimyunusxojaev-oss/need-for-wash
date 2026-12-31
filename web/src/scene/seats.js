@@ -74,7 +74,7 @@ function bench() {
 }
 
 export function buildSeats(TL, aniso, inject) {
-  const tex = (n, srgb, rep) => { const t = TL.load(`/assets/${n}.webp`); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }, D = THREE.DoubleSide, P = o => new THREE.MeshPhysicalMaterial({ side: D, ...o }), I = m => inject(m, { interior: true });
+  const tex = (n, srgb, rep) => { const t = TL.load(`assets/${n}.webp`); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }, D = THREE.DoubleSide, P = o => new THREE.MeshPhysicalMaterial({ side: D, ...o }), I = m => inject(m, { interior: true });
   const cloth = k => { const orm = tex(`seat_${k}_orm`); return I(P({ map: tex(`seat_${k}_c`, true), normalMap: tex(`seat_${k}_n`), roughnessMap: orm, aoMap: orm, metalness: 0, sheen: .55, sheenRoughness: .55, sheenColor: new THREE.Color(0x5a1a16), normalScale: new THREE.Vector2(1.1, 1.1) })); };
   const M = { front: cloth('front'), rear: cloth('rear'), shell: I(P({ map: tex('shell_c', true, true), metalness: .2, roughness: .55, clearcoat: .55, clearcoatRoughness: .22 })), belt: I(P({ map: tex('belt_c', true, true), normalMap: tex('belt_n', false, true), color: new THREE.Color(2.6, 2.6, 2.6), roughness: .72 })), metal: I(P({ color: 0xc9cdd0, metalness: 1, roughness: .28 })), dark: I(P({ color: 0x0b0c0e, metalness: .5, roughness: .5 })) };
   const g = new THREE.Group(), add = (geo, m, x = 0) => { const e = new THREE.Mesh(geo, m); e.position.x = x; e.castShadow = e.receiveShadow = true; g.add(e); }, f = bucket(), r = bench();

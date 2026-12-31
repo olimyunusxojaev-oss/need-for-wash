@@ -35,7 +35,7 @@ function grime(m, k) {
 
 export function buildGarage(loader, aniso) {
   const root = new THREE.Group();
-  const T = (n, s) => { const t = loader.load(`/assets/${n}_${s}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (s === 'c') t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const T = (n, s) => { const t = loader.load(`assets/${n}_${s}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (s === 'c') t.colorSpace = THREE.SRGBColorSpace; return t; };
   const pbr = (n, o = {}) => { const orm = T(n, 'orm'); return new THREE.MeshStandardMaterial({ map: T(n, 'c'), normalMap: T(n, 'n'), aoMap: orm, roughnessMap: orm, metalnessMap: orm, roughness: 1, metalness: 1, ...o }); };
   const M = {
     floor: pbr('hangar', { color: 0xd6d2cc, normalScale: new THREE.Vector2(1.5, 1.5) }),

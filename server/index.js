@@ -3,7 +3,7 @@ import * as D from './db.js'; import { join, emit } from './live.js'; import { c
 const { all, one, run, Oops } = D, PUB = path.join(D.ROOT, 'public'), UP = path.join(D.DATA, 'uploads'), PORT = +(process.env.PORT || 4321), PROD = process.env.NODE_ENV === 'production';
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.flac': 'audio/flac', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.webmanifest': 'application/manifest+json' };
 
-const hits = new Map(); setInterval(() => hits.clear(), 6e5).unref();
+const hits = new Map(); setInterval(() => hits.clear(), 6e5).unref?.();
 const limit = (req, k, n) => { const ip = PROD && req.headers['x-forwarded-for'] ? req.headers['x-forwarded-for'].split(',').at(-1).trim() : req.socket.remoteAddress, q = k + ip, c = (hits.get(q) || 0) + 1; hits.set(q, c); if (c > n) throw new Oops('Слишком много попыток, подождите несколько минут', 429); };
 const cookies = req => Object.fromEntries((req.headers.cookie || '').split(';').map(x => x.trim().split('=')).filter(x => x[1]));
 const cookie = (n, v, age) => `${n}=${v}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${PROD ? '; Secure' : ''}`;

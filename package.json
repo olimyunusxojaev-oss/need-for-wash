@@ -7,7 +7,9 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "start": "node tools/build.mjs && node --env-file-if-exists=.env server/index.js",
-    "test": "node --test test/api.test.js"
+    "test": "node --test test/api.test.js",
+    "demo": "node tools/build.mjs --demo",
+    "test:demo": "node tools/test-demo.mjs"
   },
   "engines": {
     "node": ">=22.13"

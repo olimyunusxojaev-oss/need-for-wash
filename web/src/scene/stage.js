@@ -63,8 +63,8 @@ export async function createStage(canvas, onProgress = () => {}) {
   const mgr = new THREE.LoadingManager(); mgr.onProgress = (_, a, b) => onProgress(a / b);
   const loaded = new Promise(res => { mgr.onLoad = res; });
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, .04, 600); cam.layers.enable(1);
-  const TL = new THREE.TextureLoader(mgr), night = TL.load('/assets/sky.webp'); const G = buildGarage(TL, aniso); scene.add(G.root);
-  const GL = new GLTFLoader(mgr), [gltf, gar, yrd] = await Promise.all(['car', 'garage', 'yard'].map(n => GL.loadAsync(`/assets/${n}.glb`))); if (mobile) await Promise.all([shrink(gar, 512), shrink(yrd, 512)]); placeModels(gar, yrd, G, mobile); const C = buildCar(gltf, aniso, TL); scene.add(C.car); await loaded;
+  const TL = new THREE.TextureLoader(mgr), night = TL.load('assets/sky.webp'); const G = buildGarage(TL, aniso); scene.add(G.root);
+  const GL = new GLTFLoader(mgr), [gltf, gar, yrd] = await Promise.all(['car', 'garage', 'yard'].map(n => GL.loadAsync(`assets/${n}.glb`))); if (mobile) await Promise.all([shrink(gar, 512), shrink(yrd, 512)]); placeModels(gar, yrd, G, mobile); const C = buildCar(gltf, aniso, TL); scene.add(C.car); await loaded;
 
   const tSky = bakeSky(r), sky = nightDome(night, tSky); scene.add(sky);
   const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(buildEnvScene(), .012, .1, 100).texture; scene.environmentIntensity = .62;

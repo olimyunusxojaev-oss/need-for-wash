@@ -10,7 +10,8 @@ export const act = async f => { try { return await f(); } catch (e) { toast(e.me
 export async function login(role, title) {
   const me = await api('/api/me').catch(() => null); if (me?.role === role) return me;
   document.body.innerHTML = `<form id="login"><h1>${title}</h1>${me ? `<p>Вы вошли как ${esc(me.name)}. Этот экран для другой роли.</p>` : ''}<label>Логин<input name="login" autocomplete="username" autocapitalize="none" required></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required></label><button class="btn">Войти</button><p class="err" role="alert"></p></form>`;
-  const f = $('#login'); f.onsubmit = async e => { e.preventDefault(); try { const u = await api('/api/login', { login: f.login.value, password: f.password.value }); location.href = u.role === 'admin' ? '/admin' : '/washer'; if (u.role === role) location.reload(); } catch (x) { $('.err').textContent = x.message; } }; return null;
+  const f = $('#login'); globalThis.__demo?.account(role).then(a => { if (!a) return; f.login.value = a.login; f.password.value = a.password; $('.err').insertAdjacentHTML('beforebegin', '<p>Демо-версия: логин и пароль уже подставлены. Всё, что вы измените, останется только в этом браузере.</p>'); });
+  f.onsubmit = async e => { e.preventDefault(); try { const u = await api('/api/login', { login: f.login.value, password: f.password.value }); location.href = u.role === 'admin' ? 'admin' : 'washer'; if (u.role === role) location.reload(); } catch (x) { $('.err').textContent = x.message; } }; return null;
 }
 export const logout = () => api('/api/logout', {}).then(() => location.reload());
 export const live = on => { const es = new EventSource('/api/live'); for (const [k, f] of Object.entries(on)) es.addEventListener(k, e => f(JSON.parse(e.data))); let was = false; es.onopen = () => { if (was) on.orders?.({}); was = true; }; };
