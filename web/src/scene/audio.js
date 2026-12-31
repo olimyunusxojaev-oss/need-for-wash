@@ -31,17 +31,19 @@ export function createAudio() {
   }
   function sched() { while (next < ctx.currentTime + .14) { play(step++, next); next += S16; } }
   const api = {
-    get on() { return on; },
+    official: null, get on() { return on; },
     get track() { return list[idx]; }, get index() { return idx; }, get list() { return list; }, get playing() { return playing; },
     setList(l, start = 0, cb) { list = [...l, { title: 'Ночная смена', artist: 'Need for Wash', own: true }]; idx = start % list.length; if (cb) onTrack = cb; },
     pick(i) {
-      idx = (i + list.length) % list.length; playing = true; clearInterval(timer); el?.pause(); const t = list[idx]; onTrack(t, idx); if (!ctx) return;
+      idx = (i + list.length) % list.length; playing = true; clearInterval(timer); el?.pause(); const t = list[idx], web = t.sp || t.yt; if (!web) api.official?.stop(); onTrack(t, idx); if (!ctx) return;
+      if (web) { api.official.play(t); return; }
       if (t.own) { step = 0; next = ctx.currentTime + .1; timer = setInterval(sched, 40); return; }
       if (!el) { el = new Audio(); ctx.createMediaElementSource(el).connect(music); el.onended = () => api.pick(idx + 1); el.onplaying = () => { fails = 0; }; el.onerror = () => { if (++fails <= list.length) api.pick(idx + 1); }; }
       el.src = t.url; el.play().catch(() => {});
     },
-    next() { api.pick(idx + 1); }, prev() { if (el && !list[idx].own && el.currentTime > 4) { el.currentTime = 0; return; } api.pick(idx - 1); },
-    pause() { playing = !playing; const t = list[idx]; if (t.own) { clearInterval(timer); if (playing) { next = ctx.currentTime + .1; timer = setInterval(sched, 40); } } else playing ? el?.play().catch(() => {}) : el?.pause(); return playing; },
+    skip() { if (++fails <= list.length) api.pick(idx + 1); }, played() { fails = 0; }, held(v) { playing = !v; },
+    next() { api.pick(idx + 1); }, prev() { if (el && list[idx].url && el.currentTime > 4) { el.currentTime = 0; return; } api.pick(idx - 1); },
+    pause() { playing = !playing; const t = list[idx]; if (t.sp || t.yt) playing ? api.official.resume() : api.official.pause(); else if (t.own) { clearInterval(timer); if (playing) { next = ctx.currentTime + .1; timer = setInterval(sched, 40); } } else playing ? el?.play().catch(() => {}) : el?.pause(); return playing; },
     levels() { if (!an) return null; an.getByteFrequencyData(data); return data; },
     // стартёр, запуск и две прогазовки: всё из осцилляторов и шума
     rev() { if (!ctx) return; const t = ctx.currentTime, g = ctx.createGain(), f = filt('lowpass', 420, 2, g), d = drive(f); g.connect(fx); g.gain.setValueAtTime(.0001, t); for (let i = 0; i < 6; i++) ns(t + i * .09, .05, filt('bandpass', 700, 3, env(t + i * .09, .004, .05, .3, fx)));
