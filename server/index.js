@@ -21,7 +21,7 @@ const MUSIC = path.resolve(D.ROOT, process.env.MUSIC_DIR || '../music');
 const MAIN = (process.env.MAIN_TRACK || 'Nine Thou').toLowerCase();
 export function trackName(f) {
   let s = f.replace(/\.\w+$/, '').replace(/\s*\(\d+\)$/, '').replace(/^.*?_(?=\d{1,3}\s*-)/, '').replace(/^\d{1,3}\s*[-.]\s*/, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
-  const m = /^(.+?) - (.+)$/.exec(s) ?? /^([^-]+)-(.+)$/.exec(s); return m ? { artist: m[1].trim(), title: m[2].trim() } : { artist: '', title: s };
+  const m = /^(.+?) - (.+)$/.exec(s) ?? /^([^-]+)-(.+)$/.exec(s); return m ? { artist: m[1].trim(), title: m[2].trim() } : { artist: '', title: /^\d{1,3}$/.test(s) ? `Трек ${+s}` : s };
 }
 const order = f => +(/(?:^|_)(\d{1,3})\s*[-.]/.exec(f)?.[1] ?? 999);
 const tracks = () => { try { return fs.readdirSync(MUSIC).filter(f => /\.(mp3|ogg|wav|m4a|flac)$/i.test(f)).sort((a, b) => order(a) - order(b) || a.localeCompare(b)); } catch { return []; } };
