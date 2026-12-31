@@ -1,5 +1,5 @@
 // Замены модулей Node, которыми пользуется сервер: в демо он выполняется прямо в браузере
-import { store } from './store.js';
+import { store, music } from './store.js';
 const K = new Uint32Array(64), H0 = new Uint32Array(8); { let n = 0; for (let c = 2; n < 64; c++) { let p = true; for (let d = 2; d * d <= c; d++) if (c % d === 0) { p = false; break; } if (!p) continue; if (n < 8) H0[n] = (c ** .5 % 1) * 2 ** 32; K[n++] = (Math.cbrt(c) % 1) * 2 ** 32; } }
 function sha256(b) {
   const len = b.length, m = new Uint8Array(((len + 72) >> 6) << 6), v = new DataView(m.buffer), h = H0.slice(), w = new Uint32Array(64), R = (x, n) => (x >>> n) | (x << (32 - n)); m.set(b); m[len] = 128; v.setUint32(m.length - 8, len / 2 ** 29); v.setUint32(m.length - 4, len << 3);
@@ -20,6 +20,6 @@ const join = (...a) => { const o = []; for (const s of a.join('/').split('/')) i
 export const http = { handler: null };
 export default {
   join, resolve: join, normalize: p => join(p), dirname: p => join(p, '..'), basename: p => p.split('/').pop(), extname: p => /\.\w+$/.exec(p)?.[0] ?? '', sep: '/',
-  mkdirSync() {}, readdirSync: missing, statSync: missing, createReadStream: missing, writeFileSync: (p, d) => { store.files[p] = d; }, rmSync: p => { delete store.files[p]; },
+  mkdirSync() {}, readdirSync: () => Object.keys(music), statSync: missing, createReadStream: missing, writeFileSync: (p, d) => { store.files[p] = d; }, rmSync: p => { delete store.files[p]; },
   createGzip: missing, createServer: h => { http.handler = h; return { on() {}, listen() {} }; },
 };
